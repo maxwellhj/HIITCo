@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-27T19:15:46.000Z",
+  "updatedAt": "2026-11-28T19:17:29.000Z",
   "records": [
     {
       "weekEnding": "2025-01-03",
@@ -1140,6 +1140,18 @@
       "churn": 0.022857142857142857,
       "autopay": 175,
       "suspended": 14
+    },
+    {
+      "weekEnding": "2026-11-28",
+      "source": "26/27Dashboard",
+      "intro": 1,
+      "membershipsSold": null,
+      "attendance": 354,
+      "visits": 2.107142857142857,
+      "cancels": 4,
+      "churn": 0.023809523809523808,
+      "autopay": 168,
+      "suspended": 16
     }
   ]
 }
