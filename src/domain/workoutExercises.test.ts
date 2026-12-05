@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { emptyTrainingLog } from "./training";
+import { emptyTrainingLog, exerciseProgress, parseTrainingLog } from "./training";
 import {
   canLogStation,
   workoutExerciseMatches,
@@ -100,5 +100,37 @@ describe("inline workout exercise logs", () => {
     expect(workoutExerciseMatches("1,1,2\n2,3,Roll,Lrip", 2)).toEqual([]);
     const log = emptyTrainingLog();
     expect(prepareWorkoutExercise(log, "unknown").log).toBe(log);
+  });
+
+  it.each([
+    ["Farmer’s Carry", "farmers-carry"],
+    ["Trap Bar Farmers Carry", "trap-bar-farmers-carry"],
+    ["Push Press", "push-press"],
+    ["Hammer Curls", "hammer-curl"],
+    ["DB Push Presses", "db-push-press"],
+    ["KB Push Press", "kb-push-press"],
+  ])("recognizes %s and retains its logged weight", (name, id) => {
+    const text = `8x ${name} (heavy)`;
+    const matches = workoutExerciseMatches(text, 8);
+    expect(matches.map(({ start, end, exercise }) => [
+      text.slice(start, end),
+      exercise.id,
+    ])).toEqual([[name, id]]);
+
+    const { log, exerciseId } = prepareWorkoutExercise(emptyTrainingLog(), id);
+    const date = "2026-10-26";
+    log.sessions.push({
+      id: "session-1",
+      exerciseId,
+      date,
+      createdAt: `${date}T00:00:00Z`,
+      sets: [{ reps: 8, weight: 22.5 }],
+    });
+
+    const restored = parseTrainingLog(JSON.parse(JSON.stringify(log)), date);
+    const reopened = prepareWorkoutExercise(restored, id);
+    expect(reopened.log).toBe(restored);
+    expect(reopened.exerciseId).toBe(id);
+    expect(exerciseProgress(reopened.log.sessions, id).bestWeight).toBe(22.5);
   });
 });
