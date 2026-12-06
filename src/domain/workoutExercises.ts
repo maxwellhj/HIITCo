@@ -6,6 +6,28 @@ import {
 
 export const canLogStation = (station: number) =>
   [2, 3, 7, 8].includes(station);
+const alwaysLogStation = (station: number) => station === 2 || station === 7;
+const workoutNamePrefix = "workout:";
+const normalizeName = (name: string) =>
+  name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+
+function uncataloguedExercise(text: string): Exercise {
+  const name = text.trim().replace(/\s+/g, " ").slice(0, 60).trimEnd();
+  const normalized = normalizeName(name);
+  let hash = 2166136261;
+  for (const character of normalized) {
+    hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619);
+  }
+  const slug = normalized.replace(/[^a-z0-9]+/g, "-").slice(0, 60);
+  return { id: `workout-${slug}-${(hash >>> 0).toString(36)}`, name };
+}
+
+export function workoutExerciseHref(exercise: Exercise): string {
+  const target = exercise.id.startsWith("workout-")
+    ? workoutNamePrefix + exercise.name
+    : exercise.id;
+  return `#log/${encodeURIComponent(target)}`;
+}
 // Stable movement identities keep progression independent of changing reps/instructions.
 const movements: [string, string, string][] = [
   ["db-box-step-up", "DB box step ups", "DB\\s+Box\\s+Step[ -]*ups?"],
@@ -159,6 +181,50 @@ export function workoutExerciseMatches(
   station: number,
 ): WorkoutExerciseMatch[] {
   if (!canLogStation(station)) return [];
+  if (!alwaysLogStation(station)) return catalogMatches(text);
+
+  // Published station text is free-form. Treat each exercise line or
+  // explicitly separated phrase as a movement and leave prescriptions visible.
+  const result: WorkoutExerciseMatch[] = [];
+  let offset = 0;
+  for (const part of text.split(/([\r\n;]+|[^\S\r\n]+[+/][^\S\r\n]+)/)) {
+    const partStart = offset;
+    offset += part.length;
+    const prefix = part.match(
+      /^\s*(?:[-•]\s*)?(?:(?:\d+\s*[x×]\s*[MWT]?|\d+\s+(?:reps?|sets?))\s+|\d+[.)]\s+)*/i,
+    )![0];
+    const name = part.slice(prefix.length)
+      .replace(
+        /\s+(?:\(.*\)|\d+\s*(?:[x×][MWT]?|reps?|sets?|m|s|sec)\b.*|E\/S\b.*)$/i,
+        "",
+      )
+      .trimEnd();
+    if (!/\p{L}/u.test(name) || /^\d+\s*,/.test(name)) continue;
+    const start = partStart + prefix.length;
+    const exercise = catalogExercise(name) ?? uncataloguedExercise(name);
+    result.push({ start, end: start + name.length, exercise });
+  }
+  return result;
+}
+
+export function structuredWorkoutExercise(
+  name: string,
+  id: string | undefined,
+  station: number,
+): Exercise | undefined {
+  if (!canLogStation(station)) return;
+  if (id) return { id, name };
+  if (!alwaysLogStation(station)) return;
+  return catalogExercise(name) ?? uncataloguedExercise(name);
+}
+
+function catalogExercise(name: string): Exercise | undefined {
+  return catalogMatches(name).find(
+    (match) => match.start === 0 && match.end === name.length,
+  )?.exercise;
+}
+
+function catalogMatches(text: string): WorkoutExerciseMatch[] {
   const candidates: WorkoutExerciseMatch[] = [];
   for (const [id, name, pattern] of movements) {
     for (const match of text.matchAll(
@@ -183,27 +249,27 @@ export function prepareWorkoutExercise(
   id: string,
 ): { log: TrainingLogData; exerciseId: string } {
   const catalog = movements.find((m) => m[0] === id);
-  const known = catalog
-    ? { id: catalog[0], name: catalog[1] }
-    : defaultExercises.find((e) => e.id === id);
+  const workoutName = id.startsWith(workoutNamePrefix)
+    ? id.slice(workoutNamePrefix.length).trim()
+    : "";
+  const known =
+    workoutName && workoutName.length <= 60
+      ? uncataloguedExercise(workoutName)
+      : catalog
+        ? { id: catalog[0], name: catalog[1] }
+        : defaultExercises.find((e) => e.id === id);
   if (!known) return { log, exerciseId: id };
   const existing =
-    log.exercises.find((e) => e.id === id) ??
+    log.exercises.find((e) => e.id === known.id) ??
     log.exercises.find((e) => {
       const name = e.name.trim();
-      if (name.toLowerCase() === known.name.toLowerCase()) return true;
-      const matches = workoutExerciseMatches(name, 2);
-      return (
-        matches.length === 1 &&
-        matches[0].start === 0 &&
-        matches[0].end === name.length &&
-        matches[0].exercise.id === id
-      );
+      if (normalizeName(name) === normalizeName(known.name)) return true;
+      return catalogExercise(name)?.id === known.id;
     });
   if (existing) return { log, exerciseId: existing.id };
   // Opening a link prepares a form only. It is persisted with the first saved sets.
   return {
     log: { ...log, exercises: [...log.exercises, known] },
-    exerciseId: id,
+    exerciseId: known.id,
   };
 }

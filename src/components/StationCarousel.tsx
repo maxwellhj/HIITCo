@@ -3,7 +3,8 @@ import { ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import type { PlannedWorkout, WorkoutStation } from "../data/workoutPlan";
 
 import {
-  canLogStation,
+  structuredWorkoutExercise,
+  workoutExerciseHref,
   workoutExerciseMatches,
 } from "../domain/workoutExercises";
 const PER_PAGE = 3;
@@ -17,7 +18,7 @@ function StationText({ text, station }: { text: string; station: number }) {
       <a
         key={match.start}
         className="station-inline-exercise"
-        href={`#log/${match.exercise.id}`}
+        href={workoutExerciseHref(match.exercise)}
         aria-label={`Log ${match.exercise.name}`}
       >
         {text.slice(match.start, match.end)}
@@ -153,34 +154,45 @@ export function StationCarousel({
                   ) : (
                     <span className="pill">CHOW</span>
                   ))}
-                {station.workoutText !== undefined && (
-                  <StationText
-                    text={station.workoutText || "Workout details coming soon."}
-                    station={station.number}
-                  />
-                )}
+                {station.workoutText !== undefined &&
+                  (station.workoutText.trim() ? (
+                    <StationText
+                      text={station.workoutText}
+                      station={station.number}
+                    />
+                  ) : (
+                    <p className="published-station-text">
+                      Workout details coming soon.
+                    </p>
+                  ))}
                 {station.workoutText === undefined && (
                   <ul>
-                    {station.exercises.map((exercise, i) => (
-                      <li key={`${exercise.name}-${i}`}>
-                        {exercise.logExerciseId &&
-                        canLogStation(station.number) ? (
-                          <a
-                            className="station-exercise-link"
-                            href={`#log/${encodeURIComponent(exercise.logExerciseId)}`}
-                            aria-label={`Log ${exercise.name}`}
-                          >
-                            <strong>{exercise.name}</strong>
-                            <Pencil size={13} />
-                          </a>
-                        ) : (
-                          <strong className="station-movement">
-                            {exercise.name}
-                          </strong>
-                        )}
-                        <p>{exercise.instruction}</p>
-                      </li>
-                    ))}
+                    {station.exercises.map((exercise, i) => {
+                      const target = structuredWorkoutExercise(
+                        exercise.name,
+                        exercise.logExerciseId,
+                        station.number,
+                      );
+                      return (
+                        <li key={`${exercise.name}-${i}`}>
+                          {target ? (
+                            <a
+                              className="station-exercise-link"
+                              href={workoutExerciseHref(target)}
+                              aria-label={`Log ${exercise.name}`}
+                            >
+                              <strong>{exercise.name}</strong>
+                              <Pencil size={13} />
+                            </a>
+                          ) : (
+                            <strong className="station-movement">
+                              {exercise.name}
+                            </strong>
+                          )}
+                          <p>{exercise.instruction}</p>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </article>

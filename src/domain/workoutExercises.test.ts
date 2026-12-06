@@ -4,6 +4,8 @@ import {
   canLogStation,
   workoutExerciseMatches,
   prepareWorkoutExercise,
+  structuredWorkoutExercise,
+  workoutExerciseHref,
 } from "./workoutExercises";
 describe("inline workout exercise logs", () => {
   it("links the actual Station 2 row and DB step-up names while preserving the prescription text", () => {
@@ -100,6 +102,53 @@ describe("inline workout exercise logs", () => {
     expect(workoutExerciseMatches("1,1,2\n2,3,Roll,Lrip", 2)).toEqual([]);
     const log = emptyTrainingLog();
     expect(prepareWorkoutExercise(log, "unknown").log).toBe(log);
+  });
+
+  it.each([2, 7])("links every movement in a mixed station %i prescription", (station) => {
+    const text = "6xM 4xT Landmine Lateral Raise\r\nPush Press 8 reps / 10x Zottman Curl; Trap Bar Farmers Carry 30m";
+    const matches = workoutExerciseMatches(text, station);
+    expect(matches.map(({ start, end }) => text.slice(start, end))).toEqual([
+      "Landmine Lateral Raise",
+      "Push Press",
+      "Zottman Curl",
+      "Trap Bar Farmers Carry",
+    ]);
+    expect(matches[1].exercise.id).toBe("push-press");
+    expect(matches[3].exercise.id).toBe("trap-bar-farmers-carry");
+    expect(workoutExerciseMatches("Zottman Curl", 3)).toEqual([]);
+    expect(workoutExerciseMatches("Zottman Curl", 8)).toEqual([]);
+    expect(structuredWorkoutExercise("Zottman Curl", undefined, station))
+      .toEqual(matches[2].exercise);
+  });
+
+  it("opens and restores weight history for new workout names across prescriptions", () => {
+    const date = "2026-10-26";
+    const target = (text: string) => {
+      const [match] = workoutExerciseMatches(text, 7);
+      return decodeURIComponent(workoutExerciseHref(match.exercise).split("/")[1]);
+    };
+    const log = emptyTrainingLog();
+    const { exerciseId, log: prepared } = prepareWorkoutExercise(
+      log,
+      target("8x Zottman Curl (each side)"),
+    );
+    expect(log.exercises).not.toContainEqual({ id: exerciseId, name: "Zottman Curl" });
+    expect(prepared.exercises.at(-1)).toEqual({ id: exerciseId, name: "Zottman Curl" });
+    prepared.sessions.push({
+      id: "session-1",
+      exerciseId,
+      date,
+      createdAt: `${date}T00:00:00Z`,
+      sets: [{ reps: 8, weight: 22.5 }],
+    });
+    const restored = parseTrainingLog(JSON.parse(JSON.stringify(prepared)), date);
+    expect(prepareWorkoutExercise(restored, target("ZOTTMAN  CURL 10 reps")))
+      .toEqual({ exerciseId, log: restored });
+    expect(exerciseProgress(restored.sessions, exerciseId).bestWeight).toBe(22.5);
+
+    log.exercises.push({ id: "member-curl", name: "Zottman Curl" });
+    expect(prepareWorkoutExercise(log, target("Zottman Curl")))
+      .toEqual({ exerciseId: "member-curl", log });
   });
 
   it.each([
