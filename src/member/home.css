@@ -182,24 +182,22 @@
 }
 .member-home .member-visit-total strong { font: italic 900 32px/1 Arial, sans-serif; -webkit-text-stroke: 1px; }
 .member-home .member-visit-total span { font-size: 13px; color: black; }
-.member-home .home-habits:has(.habit-check) {
+.destination.habits-link { background-image: url('/home-habits.webp'); }
+.destination.attendance-link {
+  background-image: linear-gradient(100deg, #fff9 34%, transparent 54%), url('/home-attendance.webp');
+  text-align: left;
+  font-size: 7.3cqi;
   border: none;
-  padding: 0;
-  box-shadow: none;
 }
-.member-home .home-habits:has(.habit-check)[open] > summary,
+.home-habits[open] .destination { margin-bottom: 20px; }
+.home-habits[open] .destination svg,
+.destination[aria-expanded="true"] svg { transform: rotate(90deg); }
 .member-home .habit-check small {
   position: absolute;
   clip-path: inset(50%);
   width: 1px;
   height: 1px;
   overflow: hidden;
-}
-.member-home .home-habits:has(.habit-check)[open] > summary:focus-visible {
-  position: static;
-  clip-path: none;
-  width: auto;
-  height: auto;
 }
 .member-home .home-habits .habit-check {
   background: linear-gradient(115deg,#e7f7ff,#daf3ff);
@@ -234,7 +232,7 @@
 @media (max-width: 760px) {
   .member-home .topbar { border: none; justify-content: flex-start; gap: 4vw; padding: 0 5%; }
   .member-home .topbar .text-button, .member-home .member-visit-total small { display: none; }
-  .member-home .mobile-brand { font: italic 900 min(8.7vw, 38px)/1 Arial, sans-serif; color: black; letter-spacing: -.055em; -webkit-text-stroke: .05em; }
+  .member-home .brand { width: min(35vw, 155px); }
   .member-home .member-visit-total { position: absolute; top: 10px; right: 5%; }
   .member-home #main-content { padding: 0 3.5vw; }
   .member-home .home-heading { margin: 0 2% 16px; }

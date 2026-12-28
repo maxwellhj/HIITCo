@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, ArrowRight, Target, ChevronDown, Footprints } from "lucide-react";
+import { X, ArrowRight, Target, Footprints } from "lucide-react";
 import { dateKey } from "../domain/attendance";
 import {
   GOALS_ANNOUNCEMENT,
@@ -148,16 +148,16 @@ export function HomeHabits() {
             </button>
           </div>
         )}
-      <details className="card home-fold home-habits" open>
-        <summary>
-          Today’s habits
-          <span className="small muted">
-            {data
-              ? `${habits.filter(({ habit }) => habit.completed.includes(today)).length}/${habits.length}`
-              : ""}
-          </span>
-          <ChevronDown size={18} />
+      <details className="home-habits">
+        <summary className="destination habits-link">
+          <span>Today’s <br />Habits</span>
+          <ArrowRight aria-hidden="true" />
         </summary>
+        {data && habits.length > 0 && (
+          <p className="small muted" aria-live="polite">
+            {habits.filter(({ habit }) => habit.completed.includes(today)).length} of {habits.length} completed
+          </p>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}{" "}

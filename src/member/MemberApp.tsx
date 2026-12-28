@@ -358,7 +358,7 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
       <div className="main-shell">
         <header className="topbar">
           <a className="mobile-brand" href="#home" aria-label="HIIT Co. home">
-            {page === "home" ? "HIIT CO." : <Brand />}
+            <Brand />
           </a>
           <div className="breadcrumb">Your club. Your pace. Your progress.</div>
           <div className="top-actions">

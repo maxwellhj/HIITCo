@@ -155,9 +155,9 @@ export function MemberDashboard({
           </p>
         </div>
       )}
-      {!progress && <HomeHabits />}
       {!progress && (
         <div className="home-destinations">
+          <HomeHabits />
           <details className="home-workout-fold">
             <summary className="destination daily">
               <span>Daily <br />Workouts</span>
@@ -173,10 +173,21 @@ export function MemberDashboard({
             <span>Skills <br />Library</span>
             <ArrowRight aria-hidden="true" />
           </a>
+          <button
+            className="destination attendance-link"
+            aria-expanded={attendanceOpen}
+            aria-controls="attendance-panel"
+            onClick={() => setAttendanceOpen((v) => !v)}
+          >
+            <span>Weekly Club <br />Attendance</span>
+            <ArrowRight aria-hidden="true" />
+          </button>
         </div>
       )}
+      <div id="attendance-panel" hidden={!progress && !attendanceOpen}>
       <Card className="home-attendance">
         <div className="section-top">
+          {progress ? (
           <button
             className="home-section-toggle"
             aria-expanded={attendanceOpen}
@@ -186,6 +197,7 @@ export function MemberDashboard({
             Weekly club attendance
             <ChevronDown size={18} />
           </button>
+          ) : <h2>Club visits</h2>}
           <button className="text-button" disabled={busy} onClick={refresh}>
             {busy ? "Refreshing…" : "Refresh"}
           </button>
@@ -331,6 +343,7 @@ export function MemberDashboard({
           </p>
         </div>
       </Card>
+      </div>
       {progress && (
         <Card>
           <h2>Your milestones</h2>
