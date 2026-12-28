@@ -12,6 +12,7 @@ export default defineConfig({
         "hub-icon.svg",
         "hub-apple-touch-icon.png",
         "hiit-co-logo.png",
+        "home-*.webp",
       ],
       manifest: {
         name: "HIIT Co. Hub",

@@ -5,7 +5,6 @@ import { useState } from "react";
 import { ArrowRight, ChevronDown, Flame, Trophy, X } from "lucide-react";
 import { Card } from "../components/UI";
 import { Bullseye } from "../components/Bullseye";
-import { BoxingGlove } from "../components/BoxingGlove";
 import { WeeklyWorkouts } from "../components/WeeklyWorkouts";
 import { useClubContent } from "./useClubContent";
 import { trainingDays } from "../domain/club";
@@ -158,13 +157,23 @@ export function MemberDashboard({
       )}
       {!progress && <HomeHabits />}
       {!progress && (
-        <details className="card home-fold home-workout-fold">
-          <summary>
-            This week’s workouts
-            <ChevronDown size={18} />
-          </summary>
-          <WeeklyWorkouts week={weekKey(today)} published />
-        </details>
+        <div className="home-destinations">
+          <details className="home-workout-fold">
+            <summary className="destination daily">
+              <span>Daily <br />Workouts</span>
+              <ArrowRight aria-hidden="true" />
+            </summary>
+            <WeeklyWorkouts week={weekKey(today)} published />
+          </details>
+          <a className="destination events-link" href="#events">
+            Events
+            <ArrowRight aria-hidden="true" />
+          </a>
+          <a className="destination skills-link" href="#skills">
+            <span>Skills <br />Library</span>
+            <ArrowRight aria-hidden="true" />
+          </a>
+        </div>
       )}
       <Card className="home-attendance">
         <div className="section-top">
@@ -322,7 +331,7 @@ export function MemberDashboard({
           </p>
         </div>
       </Card>
-      {progress ? (
+      {progress && (
         <Card>
           <h2>Your milestones</h2>
           <p>
@@ -335,16 +344,6 @@ export function MemberDashboard({
             history of visits.
           </p>
         </Card>
-      ) : (
-        <>
-          <a className="home-library-button" href="#skills">
-            <BoxingGlove size={25} />
-            <span>
-              Skills Library<small>Box · Lift · Sweat</small>
-            </span>
-            <ArrowRight size={18} />
-          </a>
-        </>
       )}
     </div>
   );

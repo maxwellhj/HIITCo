@@ -129,3 +129,116 @@
   outline: 2px solid #397eaf;
   outline-offset: 3px;
 }
+
+.home-destinations {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 20px 0 26px;
+}
+.destination {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 3cqi;
+  width: 100%;
+  aspect-ratio: 2.41;
+  padding: 4% 5%;
+  background: #edf7ff center / cover no-repeat;
+  border-radius: 7cqi;
+  box-shadow: inset 0 0 0 1px #b4d4ea55, 0 12px 14px -5px #0f23345e;
+  font: italic 900 8.6cqi/1 Arial, sans-serif;
+  letter-spacing: -.055em;
+  -webkit-text-stroke: .035em;
+  color: #060708;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+.destination::-webkit-details-marker { display: none; }
+.destination.daily { background-image: linear-gradient(105deg, #fff9 30%, transparent 54%), url('/home-workouts.webp'); }
+.destination.events-link { background-image: url('/home-events.webp'); gap: 5cqi; font-size: 9.5cqi; }
+.destination.skills-link { background-image: url('/home-skills.webp'); }
+.destination svg {
+  width: 10.5cqi;
+  height: 10.5cqi;
+  padding: 2.2cqi;
+  background: #b6eaff;
+  border-radius: 50%;
+  stroke-width: 2.6;
+}
+.destination:hover svg { background: #85dcff; }
+.home-workout-fold[open] .destination { margin-bottom: 22px; }
+.home-workout-fold[open] .destination svg { transform: rotate(90deg); }
+.member-home .home-heading .eyebrow { display: none; }
+.member-shell.member-home .home-heading .heading-line h1 {
+  font-size: clamp(28px, 9vw, 42px);
+  font-weight: 850;
+  letter-spacing: -.05em;
+  overflow-wrap: anywhere;
+  color: black;
+}
+.member-home .member-visit-total strong { font: italic 900 32px/1 Arial, sans-serif; -webkit-text-stroke: 1px; }
+.member-home .member-visit-total span { font-size: 13px; color: black; }
+.member-home .home-habits:has(.habit-check) {
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.member-home .home-habits:has(.habit-check)[open] > summary,
+.member-home .habit-check small {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.member-home .home-habits:has(.habit-check)[open] > summary:focus-visible {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+}
+.member-home .home-habits .habit-check {
+  background: linear-gradient(115deg,#e7f7ff,#daf3ff);
+  margin: 8px 4px;
+  border: none;
+  padding: 9px 5%;
+  border-radius: 28px;
+  font: italic 800 clamp(17px,5vw,21px)/1.25 Arial,sans-serif;
+  color: black;
+  cursor: pointer;
+}
+.member-home .habit-check svg {
+  width: 44px;
+  flex: none;
+  padding-right: 12px;
+  border-right: 1px solid #85d3f9;
+}
+.member-home .habit-check input {
+  appearance: none;
+  margin-left: auto;
+  order: 1;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid #80d7fb;
+  cursor: pointer;
+}
+.member-home .habit-check input:checked {
+  background: #99e5ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='black' stroke-linecap='round' stroke-width='2.5'/%3E%3C/svg%3E") center/85% no-repeat;
+}
+@media (max-width: 760px) {
+  .member-home .topbar { border: none; justify-content: flex-start; gap: 4vw; padding: 0 5%; }
+  .member-home .topbar .text-button, .member-home .member-visit-total small { display: none; }
+  .member-home .mobile-brand { font: italic 900 min(8.7vw, 38px)/1 Arial, sans-serif; color: black; letter-spacing: -.055em; -webkit-text-stroke: .05em; }
+  .member-home .member-visit-total { position: absolute; top: 10px; right: 5%; }
+  .member-home #main-content { padding: 0 3.5vw; }
+  .member-home .home-heading { margin: 0 2% 16px; }
+  .member-shell .bottom-nav { background: white; border: none; }
+  .member-shell .bottom-nav a { color: black; width: 22%; font-size: 13px; }
+  .member-shell .bottom-nav a.active { font-weight: bold; background: #daf4ff; border-radius: 18px; color: black; }
+}

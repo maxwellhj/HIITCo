@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, ArrowRight, Target, ChevronDown } from "lucide-react";
+import { X, ArrowRight, Target, ChevronDown, Footprints } from "lucide-react";
 import { dateKey } from "../domain/attendance";
 import {
   GOALS_ANNOUNCEMENT,
@@ -178,6 +178,7 @@ export function HomeHabits() {
               className={`habit-check ${habit.completed.includes(today) ? "habit-complete" : ""}`}
               key={`${goal.id}:${habit.id}`}
             >
+              <Footprints aria-hidden="true" />
               <input
                 type="checkbox"
                 checked={habit.completed.includes(today)}

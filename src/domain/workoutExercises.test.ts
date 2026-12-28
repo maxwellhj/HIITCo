@@ -152,6 +152,7 @@ describe("inline workout exercise logs", () => {
   });
 
   it.each([
+    ["Farmers Carry", "farmers-carry"],
     ["Farmer’s Carry", "farmers-carry"],
     ["Trap Bar Farmers Carry", "trap-bar-farmers-carry"],
     ["Push Press", "push-press"],
@@ -161,6 +162,9 @@ describe("inline workout exercise logs", () => {
   ])("recognizes %s and retains its logged weight", (name, id) => {
     const text = `8x ${name} (heavy)`;
     const matches = workoutExerciseMatches(text, 8);
+    for (const station of [2, 3, 7]) {
+      expect(workoutExerciseMatches(text, station)).toEqual(matches);
+    }
     expect(matches.map(({ start, end, exercise }) => [
       text.slice(start, end),
       exercise.id,

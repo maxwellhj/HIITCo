@@ -13,9 +13,8 @@ import {
   CalendarDays,
   Home,
   LogOut,
-  MessageCircle,
-  Pencil,
-  TrendingUp,
+  Users,
+  ChartNoAxesColumnIncreasing,
   UserRound,
 } from "lucide-react";
 import { Brand, Card } from "../components/UI";
@@ -35,9 +34,9 @@ type Page =
 const navigation = [
   { id: "home", label: "Home", icon: Home },
   { id: "events", label: "Events", icon: CalendarDays },
-  { id: "log", label: "Log", icon: Pencil },
-  { id: "progress", label: "Progress", icon: TrendingUp },
-  { id: "connect", label: "Connect", icon: MessageCircle },
+  { id: "log", label: "Log", icon: CalendarDays },
+  { id: "progress", label: "Progress", icon: ChartNoAxesColumnIncreasing },
+  { id: "connect", label: "Connect", icon: Users },
 ] as const;
 function route(): Page {
   const hash = location.hash.slice(1).split("/")[0];
@@ -317,7 +316,7 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
     account: "Your account",
   };
   return (
-    <div className="app-shell member-shell">
+    <div className={`app-shell member-shell ${page === "home" ? "member-home" : ""}`}>
       <aside className="sidebar">
         <a href="#home" className="brand-link" aria-label="HIIT Co. home">
           <Brand />
@@ -359,7 +358,7 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
       <div className="main-shell">
         <header className="topbar">
           <a className="mobile-brand" href="#home" aria-label="HIIT Co. home">
-            <Brand />
+            {page === "home" ? "HIIT CO." : <Brand />}
           </a>
           <div className="breadcrumb">Your club. Your pace. Your progress.</div>
           <div className="top-actions">
@@ -468,7 +467,7 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
         </main>
       </div>
       <nav className="bottom-nav" aria-label="Mobile navigation">
-        {navigation.map(({ id, label, icon: Icon }) => (
+        {navigation.filter(({ id }) => id !== "events").map(({ id, label, icon: Icon }) => (
           <a
             key={id}
             href={`#${id}`}
