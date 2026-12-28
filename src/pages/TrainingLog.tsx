@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Check,
   ChevronRight,
-  Dumbbell,
   Pencil,
   Plus,
   Trash2,
@@ -108,6 +107,7 @@ export function TrainingLog({
   }
   function openExercise(id: string) {
     setExerciseId(id);
+    if (accountStorage) window.scrollTo(0, 0);
     clearForm();
     setNotice("");
     setDeleting(null);
@@ -123,21 +123,42 @@ export function TrainingLog({
       </Card>
     );
   const stats = exercise ? exerciseProgress(data.sessions, exercise.id) : null;
+  const latest = new Map<string, string>();
+  for (const session of data.sessions) {
+    const stamp = session.date + session.createdAt;
+    if (stamp > (latest.get(session.exerciseId) ?? "")) latest.set(session.exerciseId, stamp);
+  }
+  const lastWeight = stats?.points.at(-1)?.weight;
+  function adjustWeight(key: string, delta: number) {
+    setSets(current => current.map(row => {
+      if (row.key !== key) return row;
+      const value = row.weight === "" ? lastWeight ?? 0 : Number(row.weight);
+      return { ...row, weight: String(Math.max(0, Math.min(1000, Math.round((value + delta) * 100) / 100))) };
+    }));
+  }
   const filtered = data.exercises
     .filter(
       (e) =>
         (category === "all" || exerciseCategory(e) === category) &&
         e.name.toLowerCase().includes(search.toLowerCase()),
     )
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => (latest.get(b.id) ?? "").localeCompare(latest.get(a.id) ?? "") || a.name.localeCompare(b.name));
   return (
     <fieldset className="training-space training-fieldset" disabled={saving}>
+      {accountStorage && (
+        <div className="screen-banner">
+          <h1 className={exercise ? "destination banner-strength exercise-title" : "destination banner-log"}>
+            <span>{exercise?.name ?? "Log"}</span>
+          </h1>
+        </div>
+      )}
       {saving && <p role="status">Saving your log…</p>}
       <p className="training-local-note">
-        Your log, {member.firstName} ·{" "}
-        {accountStorage
-          ? "Saved securely to your member account."
-          : "Saved on this device only. It won’t sync between phones or browsers yet."}
+        {accountStorage ? (
+          <><span>Saved to your member account</span><a className="text-button" href="#log/chow">CHOW scores</a></>
+        ) : (
+          <>Your log, {member.firstName} · Saved on this device only. It won’t sync between phones or browsers yet.</>
+        )}
       </p>
       {notice && (
         <div className="training-notice" role="status">
@@ -258,7 +279,7 @@ export function TrainingLog({
                     ? "All"
                     : id === "other"
                       ? "Other"
-                      : exerciseCategories[id]}
+                      : id === "conditioning" ? "Conditioning" : id === "upper" ? "Upper" : "Lower"}
                 </button>
               ),
             )}
@@ -290,7 +311,9 @@ export function TrainingLog({
                   onClick={() => openExercise(item.id)}
                 >
                   <span className="icon-tile">
-                    <Dumbbell size={21} />
+                    <img alt="" width="48" height="33" src={/trap[ -]?bar/i.test(item.name)
+                      ? "/home-trap.webp" : /kettlebell|farmers|^kb /i.test(item.name)
+                      ? "/home-kettle.webp" : "/home-dumbbell.webp"} />
                   </span>
                   <span>
                     <strong>{item.name}</strong>
@@ -300,6 +323,7 @@ export function TrainingLog({
                         : "No sessions yet · Start your log"}
                     </small>
                   </span>
+                  {s.points.length > 0 && <b className="last-weight">{number(s.points.at(-1)!.weight)} kg</b>}
                   <ChevronRight size={19} />
                 </button>
               );
@@ -336,90 +360,10 @@ export function TrainingLog({
           >
             <ArrowLeft size={17} /> All exercises
           </button>
-          <div className="exercise-heading">
-            <span className="icon-tile">
-              <Dumbbell size={23} />
-            </span>
-            <div>
-              <h2>{exercise.name}</h2>
-              <p>
-                {stats.history.length} recorded session
-                {stats.history.length === 1 ? "" : "s"}
-              </p>
-            </div>
-          </div>
-          <label className="training-search">
-            Exercise category
-            <select
-              value={exerciseCategory(exercise)}
-              onChange={async (e) => {
-                setError("");
-                try {
-                  await save({
-                    ...data,
-                    exercises: data.exercises.map((item) =>
-                      item.id === exercise.id
-                        ? {
-                            ...item,
-                            category: e.target.value as ExerciseCategory,
-                          }
-                        : item,
-                    ),
-                  });
-                  setNotice("Exercise category saved.");
-                } catch (err) {
-                  setError(
-                    err instanceof Error
-                      ? err.message
-                      : "Couldn’t save this category.",
-                  );
-                }
-              }}
-            >
-              {Object.entries(exerciseCategories).map(([id, label]) => (
-                <option key={id} value={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {error && !editing && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="training-stats">
-            <Card>
-              <span>Heaviest set</span>
-              <strong>
-                {stats.history.length ? number(stats.bestWeight) : "—"}
-                <small> kg</small>
-              </strong>
-            </Card>
-            <Card>
-              <span>Latest session volume</span>
-              <strong>
-                {stats.history.length ? number(stats.latestVolume) : "—"}
-                <small> kg</small>
-              </strong>
-            </Card>
-          </div>
-          <Card>
-            <TrainingChart points={stats.points} />
-            {stats.weightChange !== null && (
-              <div className="training-change">
-                <span>Since your first session</span>
-                <strong>
-                  {stats.weightChange > 0 ? "+" : ""}
-                  {number(stats.weightChange)} kg heaviest set
-                </strong>
-                <strong>
-                  {stats.volumeChange! > 0 ? "+" : ""}
-                  {number(stats.volumeChange!)} kg volume
-                </strong>
-              </div>
-            )}
-          </Card>
+          <p className="last-session">
+            {!accountStorage && <strong>{exercise.name} · </strong>}
+            {lastWeight === undefined ? "First session" : <>Last logged <strong>{number(lastWeight)} kg</strong></>}
+          </p>
           <Card className="session-form-card">
             <h2>
               <Pencil size={18} />
@@ -506,6 +450,8 @@ export function TrainingLog({
                       )
                     }
                   />
+                  <div className="weight-stepper">
+                  <button type="button" aria-label={`Decrease set ${index + 1} by 2.5 kg`} onClick={() => adjustWeight(set.key, -2.5)}>−</button>
                   <input
                     aria-label={`Set ${index + 1} weight in kilograms`}
                     type="number"
@@ -526,6 +472,8 @@ export function TrainingLog({
                       )
                     }
                   />
+                  <button type="button" aria-label={`Increase set ${index + 1} by 2.5 kg`} onClick={() => adjustWeight(set.key, 2.5)}>+</button>
+                  </div>
                   <button
                     className="icon-button"
                     type="button"
@@ -574,6 +522,78 @@ export function TrainingLog({
                 )}
               </div>
             </form>
+          </Card>
+          <label className="training-search">
+            Exercise category
+            <select
+              value={exerciseCategory(exercise)}
+              onChange={async (e) => {
+                setError("");
+                try {
+                  await save({
+                    ...data,
+                    exercises: data.exercises.map((item) =>
+                      item.id === exercise.id
+                        ? {
+                            ...item,
+                            category: e.target.value as ExerciseCategory,
+                          }
+                        : item,
+                    ),
+                  });
+                  setNotice("Exercise category saved.");
+                } catch (err) {
+                  setError(
+                    err instanceof Error
+                      ? err.message
+                      : "Couldn’t save this category.",
+                  );
+                }
+              }}
+            >
+              {Object.entries(exerciseCategories).map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {error && !editing && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="training-stats">
+            <Card>
+              <span>Heaviest set</span>
+              <strong>
+                {stats.history.length ? number(stats.bestWeight) : "—"}
+                <small> kg</small>
+              </strong>
+            </Card>
+            <Card>
+              <span>Latest session volume</span>
+              <strong>
+                {stats.history.length ? number(stats.latestVolume) : "—"}
+                <small> kg</small>
+              </strong>
+            </Card>
+          </div>
+          <Card>
+            <TrainingChart points={stats.points} />
+            {stats.weightChange !== null && (
+              <div className="training-change">
+                <span>Since your first session</span>
+                <strong>
+                  {stats.weightChange > 0 ? "+" : ""}
+                  {number(stats.weightChange)} kg heaviest set
+                </strong>
+                <strong>
+                  {stats.volumeChange! > 0 ? "+" : ""}
+                  {number(stats.volumeChange!)} kg volume
+                </strong>
+              </div>
+            )}
           </Card>
           <section
             className="session-history"

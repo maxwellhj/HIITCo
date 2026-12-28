@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Dumbbell, Flame } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Dumbbell, Flame, Play } from "lucide-react";
 import { Card } from "../components/UI";
 import { BoxingGlove } from "../components/BoxingGlove";
 import { type SkillVideo, type SkillCategory } from "../data/skills";
@@ -117,26 +117,7 @@ export function Skills({ demo = false }: { demo?: boolean }) {
             {videos.map((video) => (
               <Card key={video.id} className="skill-video">
                 <h3>{video.title}</h3>
-                <video
-                  key={video.videoUrl}
-                  controls
-                  playsInline
-                  preload="none"
-                  poster={video.posterUrl}
-                  aria-label={video.title}
-                >
-                  <source src={video.videoUrl} />
-                  {video.captionsUrl && (
-                    <track
-                      kind="captions"
-                      src={video.captionsUrl}
-                      srcLang="en"
-                      label="English"
-                      default
-                    />
-                  )}
-                  Your browser does not support video playback.
-                </video>
+                <SkillPlayer key={video.videoUrl} video={video} />
                 <p>{video.description}</p>
               </Card>
             ))}
@@ -154,6 +135,45 @@ export function Skills({ demo = false }: { demo?: boolean }) {
           </Card>
         )}
       </section>
+    </div>
+  );
+}
+
+function SkillPlayer({ video }: { video: SkillVideo }) {
+  const player = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);
+  return (
+    <div className="skill-player">
+      <video
+        ref={player}
+        onPlay={() => setStarted(true)}
+        controls
+        playsInline
+        preload="none"
+        poster={video.posterUrl}
+        aria-label={video.title}
+      >
+        <source src={video.videoUrl} />
+        {video.captionsUrl && (
+          <track
+            kind="captions"
+            src={video.captionsUrl}
+            srcLang="en"
+            label="English"
+            default
+          />
+        )}
+        Your browser does not support video playback.
+      </video>
+      {!started && (
+        <button type="button" aria-label={`Play ${video.title}`}
+          onClick={() => {
+            setStarted(true);
+            void player.current?.play().catch(() => setStarted(false));
+          }}>
+          <Play fill="currentColor" size={22} />
+        </button>
+      )}
     </div>
   );
 }

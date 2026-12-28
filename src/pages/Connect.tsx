@@ -61,6 +61,7 @@ export function Connect({
   const [data, setData] = useState<State | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
+    [chatSearch, setChatSearch] = useState(""),
     [search, setSearch] = useState(""),
     [tab, setTab] = useState<
       "connections" | "groups" | "discover" | "requests"
@@ -169,6 +170,7 @@ export function Connect({
     window.addEventListener("hashchange", select);
     return () => window.removeEventListener("hashchange", select);
   }, [data]);
+  const chats = friends.filter(p => p.name.toLowerCase().includes(chatSearch.trim().toLowerCase()));
   function row(p: Person, children: React.ReactNode) {
     return (
       <div className="connect-person" key={p.id}>
@@ -197,7 +199,7 @@ export function Connect({
   return (
     <div className="connect-page">
       <div className="connect-title">
-        <h1>Connect</h1>
+        <strong>Member visibility</strong>
         <label
           className="connect-toggle"
           title="Public lets app members find your name and request a connection."
@@ -287,13 +289,17 @@ export function Connect({
               </div>
               {tab === "connections" && (
                 <>
+                  {friends.length > 0 && (
+                    <input className="chat-search" type="search" aria-label="Search chats" placeholder="Search chats"
+                      value={chatSearch} onChange={e => setChatSearch(e.target.value)} />
+                  )}
                   {friends.length === 0 ? (
                     <p>
                       No connections yet. Find public members and send your
                       first request.
                     </p>
                   ) : (
-                    friends.map((p) =>
+                    !chats.length ? <p>No matching chats.</p> : chats.map((p) =>
                       row(
                         p,
                         <>

@@ -4,6 +4,7 @@ import {
   UnreadMessagesBanner,
   stopDevicePush,
 } from "./notifications";
+import "./screens.css";
 import { ProfileButton } from "./ProfileEditor";
 import { MemberProgress } from "./MemberProgress";
 import { MemberChow } from "./ChowScores";
@@ -54,7 +55,7 @@ function route(): Page {
     : "home";
 }
 export function MemberApp({ onDemo }: { onDemo: () => void }) {
-  const [logRoute, setLogRoute] = useState(location.hash);
+  const [currentHash, setCurrentHash] = useState(location.hash);
   const [showHomeStats, setShowHomeStats] = useState(false);
   const [phase, setPhase] = useState<
     "checking" | "signedout" | "ready" | "error"
@@ -197,7 +198,7 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
     void load();
     const hash = () => {
       setPage(route());
-      setLogRoute(location.hash);
+      setCurrentHash(location.hash);
       window.scrollTo({ top: 0, behavior: "instant" });
     };
     const visible = () => {
@@ -309,9 +310,9 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
   const titles: Record<Page, string> = {
     home: `Hey, ${profile.firstName}`,
     progress: "Your progress",
-    events: "What’s on at HIIT Co.",
+    events: "Events",
     skills: "Skills Library",
-    log: "Your training log",
+    log: "Log",
     connect: "Connect",
     account: "Your account",
   };
@@ -369,7 +370,12 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
           </div>
         </header>
         <main id="main-content">
-          {page !== "connect" && (
+          {(page === "events" || page === "skills" || (page === "connect" && !currentHash.startsWith("#connect/"))) && (
+            <div className="screen-banner">
+              <h1 className={`destination banner-${page}`}>{titles[page]}</h1>
+            </div>
+          )}
+          {(page === "home" || page === "account") && (
             <div
               className={`page-heading ${page === "home" ? "home-heading" : ""}`}
             >
@@ -422,7 +428,7 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
               />
             </>
           ) : page === "progress" ? (
-            <MemberProgress />
+            <MemberProgress route={currentHash} />
           ) : page === "account" ? (
             <Card>
               <h2>
@@ -455,13 +461,13 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
             <Skills />
           ) : page === "connect" ? (
             <Connect unreadThreads={unread.threads} push={push} />
-          ) : logRoute === "#log/chow" ? (
+          ) : currentHash === "#log/chow" ? (
             <MemberChow />
           ) : (
             <MemberTraining
-              key={logRoute}
+              key={currentHash}
               firstName={profile.firstName}
-              route={logRoute}
+              route={currentHash}
             />
           )}
         </main>
@@ -471,7 +477,7 @@ export function MemberApp({ onDemo }: { onDemo: () => void }) {
           <a
             key={id}
             href={`#${id}`}
-            className={page === id ? "active" : ""}
+            className={page === id || (id === "home" && ["events", "skills"].includes(page)) ? "active" : ""}
             aria-current={page === id ? "page" : undefined}
             aria-label={
               id === "connect" && unread.count > 0

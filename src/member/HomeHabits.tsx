@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { X, ArrowRight, Target, Footprints } from "lucide-react";
+import { X, ArrowRight, Target, Footprints, Droplet, Activity } from "lucide-react";
 import { dateKey } from "../domain/attendance";
 import {
   GOALS_ANNOUNCEMENT,
@@ -126,6 +126,7 @@ export function HomeHabits() {
             .map((h) => ({ goal: g, habit: h }))
         : [],
     ) ?? [];
+  const completed = habits.filter(({ habit }) => habit.completed.includes(today)).length;
   const totalHabits = data?.log.goals.some((g) => g.habits.length);
   return (
     <>
@@ -154,9 +155,10 @@ export function HomeHabits() {
           <ArrowRight aria-hidden="true" />
         </summary>
         {data && habits.length > 0 && (
-          <p className="small muted" aria-live="polite">
-            {habits.filter(({ habit }) => habit.completed.includes(today)).length} of {habits.length} completed
-          </p>
+          <div className="habit-summary" aria-live="polite">
+            {completed} of {habits.length} completed
+            <progress aria-label="Today’s habits" value={completed} max={habits.length} />
+          </div>
         )}
         {error && (
           <p className="error" role="alert">
@@ -178,7 +180,9 @@ export function HomeHabits() {
               className={`habit-check ${habit.completed.includes(today) ? "habit-complete" : ""}`}
               key={`${goal.id}:${habit.id}`}
             >
-              <Footprints aria-hidden="true" />
+              {/water|hydrat/i.test(habit.title) ? <Droplet aria-hidden="true" />
+                : /step|walk|run/i.test(habit.title) ? <Footprints aria-hidden="true" />
+                : <Activity aria-hidden="true" />}
               <input
                 type="checkbox"
                 checked={habit.completed.includes(today)}
@@ -202,6 +206,7 @@ export function HomeHabits() {
             </p>
           )
         )}
+        <a className="manage-goals" href="#progress/goals">Manage goals <ArrowRight /></a>
       </details>
     </>
   );

@@ -1,0 +1,196 @@
+/* Shared member screens */
+.member-shell #main-content:has(.screen-banner, .progress-menu, .member-progress) {
+  max-width: 770px;
+  margin-inline: auto;
+}
+.screen-banner, .progress-menu { container-type: inline-size; }
+.screen-banner { margin-bottom: 22px; }
+.member-shell .screen-banner h1.destination,
+.member-shell .progress-menu .destination {
+  margin: 0;
+  aspect-ratio: 2.51;
+  font: italic 900 8.5cqi/1 Arial, sans-serif;
+  letter-spacing: -.055em;
+}
+.screen-banner .destination { cursor: default; }
+.screen-banner .destination span { max-width: 48%; overflow-wrap: anywhere; }
+.destination.banner-log { background-image: url('/home-log.webp'); }
+.destination.banner-connect { background-image: linear-gradient(105deg,#fff9 25%,transparent 46%),url('/home-connect.webp'); }
+.destination.banner-events { background-image: url('/home-events.webp'); }
+.destination.banner-skills { background-image: url('/home-skills.webp'); padding-right: 58%; }
+.destination.banner-goals { background-image: url('/home-goals.webp'); }
+.destination.banner-trophies { background-image: url('/home-trophies.webp'); }
+.destination.banner-strength { background-image: linear-gradient(100deg,#fff9 30%,transparent 51%),url('/home-strength.webp'); }
+.member-shell .screen-banner h1.exercise-title { font-size: 6.8cqi; }
+.member-shell .progress-menu .destination { font-size: 7.7cqi; }
+.progress-menu .banner-strength:has(.metric-preview) { margin-bottom: 34px; position: relative; }
+.metric-preview {
+  position: absolute;
+  inset: auto 3% -32px;
+  padding: 10px 4%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 5px 15px #11334c26;
+  font: italic 700 clamp(14px,4cqi,19px) Arial,sans-serif;
+  -webkit-text-stroke: 0;
+  letter-spacing: -.03em;
+}
+.metric-preview span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.destination .metric-preview svg { width: 28%; height: 30px; padding: 0; background: none; border-radius: 0; }
+.member-progress > a { display: inline-block; margin-bottom: 16px; }
+.member-shell :is(.member-progress,.events-space,.training-space,.skills-space,.connect-page) h2,
+.member-shell .skill-video h3, .habit-summary, .manage-goals, .week-goal {
+  color: #080b10;
+  font: italic 800 clamp(20px,5.4vw,26px)/1.16 Arial,sans-serif;
+  letter-spacing: -.045em;
+}
+.member-shell :is(.training-search input,.chat-search,.connect-search input) {
+  width: 100%;
+  border: 1px solid #d4dee5;
+  background: #f3f7fa;
+  border-radius: 26px;
+  padding: 12px 16px;
+  font-size: 16px;
+}
+.member-shell :is(.skills-categories,.workout-slate,.connect-tabs,.exercise-filter-tabs,.event-rsvp-options,.compact-week-tabs) button {
+  border-radius: 24px;
+  min-height: 44px;
+  color: #101820;
+  font-style: italic;
+  font-weight: 700;
+}
+.member-shell :is(.skills-categories,.workout-slate,.connect-tabs,.exercise-filter-tabs,.event-rsvp-options,.compact-week-tabs) :is(button[aria-pressed=true],button[aria-selected=true],button.primary),
+.member-shell :is(.session-form-actions,.connect-page,.member-progress) button.primary {
+  background: linear-gradient(120deg,#cbf2ff,#89e4ff);
+  color: #081019;
+  border-color: transparent;
+  border-radius: 24px;
+}
+.member-shell .connect-panel { padding: 10px; border: 0; box-shadow: none; }
+.member-shell .connect-tabs { gap: 6px; }
+.member-shell .connect-person { padding-block: 14px; }
+.member-shell .connect-person strong { font-style: italic; }
+.member-shell .skill-video { border-radius: 20px; padding: 12px; }
+.member-shell .skill-video video { width: 100%; border-radius: 14px; background: #101a22; }
+.member-shell .event-detail::before, .member-shell .featured-event .event-list-item::before {
+  content: "";
+  display: block;
+  background: url('/home-studio.webp') center/cover;
+  aspect-ratio: 3.4;
+  width: 100%;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  grid-column: 1/-1;
+}
+.member-shell .featured-event .event-list-item { display: grid; grid-template-columns: auto 1fr auto; }
+.member-shell .event-date-tile { background: #d9f6ff; color: #141a21; }
+.member-shell .event-list-item { border-radius: 18px; box-shadow: var(--card-shadow); }
+.member-shell .exercise-item {
+  border: 0;
+  border-bottom: 1px solid #e2ebef;
+  border-radius: 0;
+  gap: 9px;
+  padding: 10px 2px;
+}
+.member-shell .exercise-item .icon-tile { background: white; flex: none; width: 46px; }
+.member-shell .exercise-item strong, .last-weight { font: italic 800 16px Arial,sans-serif; overflow-wrap: anywhere; }
+.last-weight { white-space: nowrap; }
+.last-session { font-size: 18px; font-style: italic; margin: 14px 0; }
+.last-session strong { font-size: 24px; }
+.training-space .set-inputs, .training-space .set-labels {
+  grid-template-columns: 20px minmax(44px,1fr) minmax(130px,2.4fr) 32px;
+  gap: 4px;
+}
+.weight-stepper { display: flex; align-items: center; gap: 3px; }
+.weight-stepper input[type=number] { appearance: textfield; text-align: center; padding-inline: 0; min-width: 0; font-weight: 800; }
+.weight-stepper input::-webkit-inner-spin-button { appearance: none; }
+.set-inputs .weight-stepper button {
+  border: 0;
+  border-radius: 50%;
+  color: black;
+  background: #c2efff;
+  min-height: 34px;
+  width: 34px;
+  padding: 0;
+  flex: none;
+  font-size: 21px;
+}
+.member-shell .session-form-actions .primary { width: 100%; font-size: 18px; min-height: 50px; }
+.member-shell .session-form-card { padding: clamp(10px,3vw,22px); }
+.habit-summary progress { display: block; margin: 12px 0 18px; width: 100%; height: 12px; accent-color: #00b9d5; }
+.manage-goals, .week-goal, .visit-summary { display: flex; align-items: center; gap: 14px; margin: 18px 4px; }
+.manage-goals { justify-content: space-between; font-size: 18px; text-decoration: none; }
+.week-goal span { width: 62px; flex: none; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.week-goal span::after { content: ""; width: 72%; aspect-ratio: 1; border-radius: 50%; background: white; }
+.visit-summary strong { flex: 1; padding: 12px; box-shadow: var(--card-shadow); border-radius: 15px; font-style: italic; }
+.member-shell .member-day.attended { background: #bfefff; color: black; border-radius: 20px; }
+.member-shell .member-day[aria-pressed=true] { outline: 2px solid #137495; }
+.member-shell .station-slide { border-radius: 18px; background: white; padding: 14px; box-shadow: var(--card-shadow); }
+.member-shell .station-slide-heading { display: flex; justify-content: space-between; align-items: center; }
+.member-shell .station-slide-heading h4 { font: italic 900 19px Arial,sans-serif; }
+.member-shell .station-slide-heading > span { display: block; background: #b8f0ff; border-radius: 20px; padding: 5px 10px; color: black; font-size: 13px; }
+.member-shell .station-inline-exercise::after {
+  content: "+";
+  display: inline-block;
+  margin-left: 5px;
+  background: #adf0ff;
+  border-radius: 50%;
+  width: 23px;
+  line-height: 23px;
+  text-align: center;
+  color: black;
+}
+@media (max-width: 760px) {
+  .member-shell #main-content:has(.screen-banner, .progress-menu) { padding: 0 4vw; }
+  .member-shell .station-page { grid-template-columns: minmax(0,1fr); align-content: start; padding: 5px 4px 12px; gap: 12px; }
+  .member-shell .station-slide .published-station-text { font-size: 16px; line-height: 1.6; }
+  .member-shell .topbar { border: none; }
+  .member-shell .brand { width: min(35vw,155px); }
+  .member-shell .skills-categories button { padding: 8px; gap: 4px; min-height: 44px; }
+}
+.member-shell .featured-event {
+  padding: 12px;
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--border);
+}
+.member-shell .featured-event .event-list-item { border: none; padding: 0; box-shadow: none; }
+.member-shell .event-list-item { width: 100%; }
+.member-shell .featured-event .event-list-copy strong { font: italic 800 20px Arial,sans-serif; }
+.member-shell .training-local-note { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.member-shell .training-space .screen-banner { margin-bottom: 8px; }
+.member-shell .training-back { margin: 0; }
+.member-shell .last-session { margin: 6px 0; color: #101820; }
+.member-shell .session-form-card { margin-top: 12px; }
+.member-shell .session-form-card > h2, .member-shell .session-date { margin-bottom: 12px; }
+.member-shell .exercise-item .icon-tile { border: none; }
+.member-shell .exercise-item img { object-fit: contain; height: auto; }
+.habit-summary progress { appearance: none; background: #e5eef3; border-radius: 12px; overflow: hidden; }
+.habit-summary progress::-webkit-progress-bar { background: #e5eef3; }
+.habit-summary progress::-webkit-progress-value { background: #00b9d5; border-radius: 12px; }
+.habit-summary progress::-moz-progress-bar { background: #00b9d5; }
+.skill-player { position: relative; }
+.skill-player video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; }
+.skill-player button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: #fffffff2;
+  color: #08151c;
+  box-shadow: var(--card-shadow);
+}
+@media (max-width: 760px) {
+  .member-shell .station-slide-heading { flex-direction: row; }
+  .member-shell .exercise-filter-tabs { gap: 4px; }
+  .member-shell .exercise-filter-tabs button { padding-inline: clamp(6px,2.1vw,12px); flex-grow: 1; }
+}

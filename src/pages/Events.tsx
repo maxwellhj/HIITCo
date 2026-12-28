@@ -82,14 +82,15 @@ export function Events({ demo = false }: { demo?: boolean }) {
         </p>
         {upcoming.length ? (
           <div className="event-list">
-            {upcoming.map((e) => {
+            {upcoming.map((e, index) => {
               const status = data?.eventResponses?.find(
                 (r) => r.eventId === e.id,
               )?.status;
+              const featured = index === 0 && !demo && !event;
               return (
+                <div key={e.id} className={featured ? "featured-event" : undefined}>
                 <button
                   className={`event-list-item ${selected === e.id ? "selected" : ""}`}
-                  key={e.id}
                   aria-expanded={selected === e.id}
                   aria-controls="club-event-detail"
                   aria-label={`View ${e.title}, ${formatDate(e.date)}`}
@@ -116,6 +117,8 @@ export function Events({ demo = false }: { demo?: boolean }) {
                   </span>
                   <ChevronRight size={18} />
                 </button>
+                {featured && <EventResponse event={e} value={status} onRespond={respond} />}
+                </div>
               );
             })}
           </div>

@@ -6,7 +6,6 @@ import {
   LockKeyhole,
   Trophy,
   TrendingUp,
-  Target,
 } from "lucide-react";
 import { Card } from "../components/UI";
 import { TrainingChart } from "../components/TrainingChart";
@@ -183,11 +182,9 @@ export function TrophyRoom() {
     </Card>
   );
 }
-export function MemberProgress() {
-  const [tab, setTab] = useState<"strength" | "goals" | "trophies">(() =>
-      location.hash === "#progress/goals" ? "goals" : "strength",
-    ),
-    [data, setData] = useState<TrainingLogData | null>(null),
+export function MemberProgress({ route }: { route: string }) {
+  const tab = route.split("/")[1];
+  const [data, setData] = useState<TrainingLogData | null>(null),
     [selected, setSelected] = useState(""),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
@@ -227,73 +224,40 @@ export function MemberProgress() {
     exercise = data?.exercises.find((e) => e.id === selected),
     stats =
       data && exercise ? exerciseProgress(data.sessions, exercise.id) : null;
+  if (!["strength", "goals", "trophies"].includes(tab)) {
+    const weights = stats?.points.slice(-10).map(p => p.weight) ?? [];
+    const low = Math.min(...weights);
+    const range = Math.max(...weights) - low || 1;
+    return (
+      <nav className="home-destinations progress-menu" aria-label="Progress">
+        <a className="destination banner-strength" href="#progress/strength">
+          <span>Strength<br /> Metrics</span>
+          <ArrowRight aria-hidden="true" />
+          {exercise && weights.length > 0 && (
+            <span className="metric-preview">
+              <span>{exercise.name}</span>
+              <strong>{number(weights[weights.length - 1])} kg</strong>
+              {weights.length > 1 && (
+                <svg viewBox="0 0 100 32" aria-hidden="true">
+                  <polyline fill="none" stroke="#00aece" strokeWidth="3"
+                    points={weights.map((w,i) => `${2 + i * 96 / (weights.length - 1)},${28 - (w-low)*24/range}`).join(" ")} />
+                </svg>
+              )}
+            </span>
+          )}
+        </a>
+        <a className="destination banner-goals" href="#progress/goals">Goals<ArrowRight aria-hidden="true" /></a>
+        <a className="destination banner-trophies" href="#progress/trophies"><span>Trophy<br /> Room</span><ArrowRight aria-hidden="true" /></a>
+      </nav>
+    );
+  }
   return (
     <div className="member-progress">
-      <div
-        className="progress-sections"
-        role="tablist"
-        aria-label="Progress sections"
-        onKeyDown={(event) => {
-          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
-            return;
-          event.preventDefault();
-          const tabs = ["strength", "goals", "trophies"] as const;
-          const next =
-            tabs[
-              event.key === "Home"
-                ? 0
-                : event.key === "End"
-                  ? 2
-                  : (tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : 2)) %
-                    3
-            ];
-          setTab(next);
-          event.currentTarget
-            .querySelector<HTMLButtonElement>(
-              `#${next === "strength" ? "strength-tab" : next === "goals" ? "goals-tab" : "trophy-tab"}`,
-            )
-            ?.focus();
-        }}
-      >
-        <button
-          role="tab"
-          id="strength-tab"
-          aria-selected={tab === "strength"}
-          tabIndex={tab === "strength" ? 0 : -1}
-          aria-controls="strength-panel"
-          onClick={() => setTab("strength")}
-        >
-          <TrendingUp size={17} />
-          Strength Metrics
-        </button>
-        <button
-          role="tab"
-          id="goals-tab"
-          aria-selected={tab === "goals"}
-          tabIndex={tab === "goals" ? 0 : -1}
-          aria-controls="goals-panel"
-          onClick={() => setTab("goals")}
-        >
-          <Target size={17} />
-          Goals
-        </button>
-        <button
-          role="tab"
-          id="trophy-tab"
-          aria-selected={tab === "trophies"}
-          tabIndex={tab === "trophies" ? 0 : -1}
-          aria-controls="trophy-panel"
-          onClick={() => setTab("trophies")}
-        >
-          <Trophy size={17} />
-          Trophy Room
-        </button>
-      </div>
+      <a className="text-button" href="#progress">← Progress</a>
       {tab === "strength" ? (
         <section
           id="strength-panel"
-          role="tabpanel"
-          aria-labelledby="strength-tab"
+          aria-label="Strength Metrics"
         >
           <Card>
             <h2>Strength Metrics</h2>
@@ -401,11 +365,11 @@ export function MemberProgress() {
           )}
         </section>
       ) : tab === "goals" ? (
-        <section id="goals-panel" role="tabpanel" aria-labelledby="goals-tab">
+        <section id="goals-panel" aria-label="Goals">
           <MemberGoals />
         </section>
       ) : (
-        <section id="trophy-panel" role="tabpanel" aria-labelledby="trophy-tab">
+        <section id="trophy-panel" aria-label="Trophy Room">
           <TrophyRoom />
         </section>
       )}

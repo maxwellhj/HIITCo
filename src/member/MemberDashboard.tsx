@@ -232,6 +232,12 @@ export function MemberDashboard({
           )}
           {stats ? (
             <>
+              {week === 0 && target && (
+                <div className="week-goal">
+                  <span style={{background: `conic-gradient(#00bddb ${Math.min(100, trained / target * 100)}%, #e7f4fa 0)`}} aria-hidden="true" />
+                  {count} of {target} training days
+                </div>
+              )}
               <p className="small muted">
                 Week of {formatDate(stats.weeks[week].start)} ·{" "}
                 {stats.weeks[week].complete
@@ -246,6 +252,7 @@ export function MemberDashboard({
                     className={`member-day ${(day.visits !== null && day.visits > 0) || checkins?.some((record) => record.date === day.date) ? "attended" : ""}`}
                     key={day.date}
                     disabled={day.future}
+                    aria-pressed={selected?.date === day.date}
                     onClick={() => setSelected(day)}
                     aria-label={`${formatDate(day.date, { weekday: "long", day: "numeric", month: "long" })}, ${day.future ? "upcoming" : day.visits === null ? (checkins?.some((record) => record.date === day.date) ? "check-in time received; daily count pending" : "not returned") : `${day.visits} visits`}`}
                   >
@@ -337,6 +344,10 @@ export function MemberDashboard({
           ) : (
             <p>Your total visits above remain available.</p>
           )}
+          <div className="visit-summary">
+            <strong>{streak} week streak</strong>
+            <strong>{total ?? "—"} total visits</strong>
+          </div>
           <p className="small muted">
             Weeks start Monday in New Zealand. GymMaster counts may take 10
             minutes to update. Missing dates aren’t treated as zero.

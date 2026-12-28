@@ -139,7 +139,8 @@ export function StationCarousel({
                 aria-label={`Station ${station.number} of ${count}`}
               >
                 <div className="station-slide-heading">
-                  <h4>Station {station.number}</h4>
+                  <h4>Station {String(station.number).padStart(2, "0")}</h4>
+                  <span>{station.durationMinutes} min</span>
                 </div>
                 {station.chow &&
                   (onChow ? (
