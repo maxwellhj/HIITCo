@@ -194,3 +194,17 @@
   .member-shell .exercise-filter-tabs { gap: 4px; }
   .member-shell .exercise-filter-tabs button { padding-inline: clamp(6px,2.1vw,12px); flex-grow: 1; }
 }
+
+.member-shell .exercise-item .icon-tile { width: 56px; height: 46px; padding: 0; }
+.member-shell .exercise-item img { width: 100%; height: 100%; }
+.member-shell .screen-banner h1.exercise-title {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(110deg, white 36%, #cdf2ff);
+}
+.exercise-title img {
+  width: 49%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}

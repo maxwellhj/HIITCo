@@ -1,7 +1,9 @@
 import "./trainingFilters.css";
+import { equipmentFor } from "../domain/equipment";
 import { prepareWorkoutExercise } from "../domain/workoutExercises";
 import { useState } from "react";
 import {
+  Activity,
   ArrowLeft,
   Check,
   ChevronRight,
@@ -128,6 +130,7 @@ export function TrainingLog({
     const stamp = session.date + session.createdAt;
     if (stamp > (latest.get(session.exerciseId) ?? "")) latest.set(session.exerciseId, stamp);
   }
+  const equipment = exercise && equipmentFor(exercise.name);
   const lastWeight = stats?.points.at(-1)?.weight;
   function adjustWeight(key: string, delta: number) {
     setSets(current => current.map(row => {
@@ -147,8 +150,11 @@ export function TrainingLog({
     <fieldset className="training-space training-fieldset" disabled={saving}>
       {accountStorage && (
         <div className="screen-banner">
-          <h1 className={exercise ? "destination banner-strength exercise-title" : "destination banner-log"}>
+          <h1 className={exercise ? "destination exercise-title" : "destination banner-log"}>
             <span>{exercise?.name ?? "Log"}</span>
+            {exercise && (equipment
+              ? <img alt="" src={`/home-${equipment}.webp`} />
+              : <Activity aria-hidden="true" />)}
           </h1>
         </div>
       )}
@@ -304,6 +310,7 @@ export function TrainingLog({
           <div className="exercise-list">
             {filtered.slice(0, visibleCount).map((item) => {
               const s = exerciseProgress(data.sessions, item.id);
+              const image = equipmentFor(item.name);
               return (
                 <button
                   className="exercise-item"
@@ -311,9 +318,11 @@ export function TrainingLog({
                   onClick={() => openExercise(item.id)}
                 >
                   <span className="icon-tile">
-                    <img alt="" width="48" height="33" src={/trap[ -]?bar/i.test(item.name)
-                      ? "/home-trap.webp" : /kettlebell|farmers|^kb /i.test(item.name)
-                      ? "/home-kettle.webp" : "/home-dumbbell.webp"} />
+                    {image ? (
+                      <img alt="" width="56" height="42" src={`/home-${image}.webp`} />
+                    ) : (
+                      <Activity aria-hidden="true" size={26} />
+                    )}
                   </span>
                   <span>
                     <strong>{item.name}</strong>
