@@ -80,6 +80,12 @@ export function MemberGoals() {
         </div>
       )}
       {!log && !error && <p role="status">Loading your goals…</p>}
+      {log?.goals.length === 0 && !error && !editor && (
+        <Card className="goal-card">
+          <h2>Your goals</h2>
+          <p>Tap the <strong>+</strong> in the bottom right to add your first goal.</p>
+        </Card>
+      )}
       {log?.goals.map((goal) => (
         <Card key={goal.id} className="goal-card">
           <div className="section-top">
