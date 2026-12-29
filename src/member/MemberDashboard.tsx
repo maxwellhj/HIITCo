@@ -71,6 +71,7 @@ export function MemberDashboard({
   const streakExact = streakSummary ? streakSummary.exact : stats?.streakExact;
   const streak =
     streakCount == null ? "—" : `${streakCount}${streakExact ? "" : "+"}`;
+  const [workoutsOpen, setWorkoutsOpen] = useState(false);
   const [attendanceOpen, setAttendanceOpen] = useState(false);
   const selectedCheckins = selected
     ? (checkins?.filter((record) => record.date === selected.date) ?? [])
@@ -158,12 +159,12 @@ export function MemberDashboard({
       {!progress && (
         <div className="home-destinations">
           <HomeHabits />
-          <details className="home-workout-fold">
+          <details className="home-workout-fold" onToggle={e => setWorkoutsOpen(e.currentTarget.open)}>
             <summary className="destination daily">
               <span>Daily <br />Workouts</span>
               <ArrowRight aria-hidden="true" />
             </summary>
-            <WeeklyWorkouts week={weekKey(today)} published />
+            {workoutsOpen && <WeeklyWorkouts week={weekKey(today)} published />}
           </details>
           <a className="destination events-link" href="#events">
             Events

@@ -18,47 +18,68 @@ export function WeeklyWorkouts({
   week: string;
   published?: boolean;
 }) {
-  const [feed, setFeed] = useState<
-    Record<string, { workout?: PublishedWorkout; error?: string }>
-  >({});
+  const detailId = useId();
+  const [selected, setSelected] = useState<string | null>(() => {
+    const day = new Date(dateKey(new Date()) + "T12:00:00Z").getUTCDay();
+    const offset = day === 0 ? 5 : day - 1;
+    return (
+      weeklyWorkoutPlan.find((plan) =>
+        plan.dayOffsets.some((d) => d === offset),
+      )?.id ?? null
+    );
+  });
+  const selectedPair = weeklyWorkoutPlan.findIndex((w) => w.id === selected);
+  const date = selectedPair < 0 ? null : shiftDate(week, selectedPair);
+  const [feed, setFeed] = useState<{
+    date: string;
+    workout?: PublishedWorkout;
+    error?: string;
+  } | null>(null);
+  const entry = feed?.date === date ? feed : null;
   const [retry, setRetry] = useState(0);
   const [activeChow, setActiveChow] = useState<{
     source: PublishedWorkout;
     station: number;
   } | null>(null);
   useEffect(() => {
-    if (!published) return;
+    if (!published || !date) return;
     const controller = new AbortController();
-    setFeed({});
-    for (const [pair, plan] of weeklyWorkoutPlan.entries()) {
-      const date = shiftDate(week, pair);
-      void memberApi(`workouts?date=${date}`, undefined, controller.signal)
-        .then((result) => {
-          const workout = parsePublishedWorkout(result.workout, date);
-          if (!controller.signal.aborted)
-            setFeed((previous) => ({ ...previous, [plan.id]: { workout } }));
-        })
-        .catch((error) => {
-          if (controller.signal.aborted) return;
-          const dates = `${formatDate(date)} / ${formatDate(shiftDate(date, 3))}`;
-          const message =
-            error instanceof MemberApiError &&
-            error.code === "workout_unpublished"
-              ? `No published workout is available for ${dates}. Please ask your coach to publish and select the week beginning ${formatDate(week)} in the workout builder.`
-              : error instanceof MemberApiError &&
-                  error.code === "workout_overlap"
-                ? `More than one published workout covers ${dates}. Please ask your coach to choose “Show in member app” in the workout builder.`
-                : error instanceof MemberApiError && error.status === 401
-                  ? "Please sign in again to view your workouts."
-                  : `We couldn’t load the workout for ${dates}. Please try again. (${error instanceof MemberApiError && error.diagnostic ? error.diagnostic : "WORKOUT-CONNECTION"})`;
-          setFeed((previous) => ({
-            ...previous,
-            [plan.id]: { error: message },
-          }));
-        });
-    }
-    return () => controller.abort();
-  }, [week, published, retry]);
+    const { signal } = controller;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    setFeed(null);
+    const load = async (canRetry: boolean) => {
+      try {
+        const result = await memberApi(`workouts?date=${date}`, undefined, signal);
+        if (signal.aborted) return;
+        setFeed({ date, workout: parsePublishedWorkout(result.workout, date) });
+      } catch (error) {
+        if (signal.aborted) return;
+        const api = error instanceof MemberApiError ? error : null;
+        if (canRetry && api && (api.code === "network" ||
+            api.diagnostic === "WORKOUT-CONNECTION" ||
+            (api.status >= 500 && api.diagnostic !== "WORKOUT-FORMAT"))) {
+          timer = setTimeout(() => void load(false), 750);
+          return;
+        }
+        const dates = `${formatDate(date)} / ${formatDate(shiftDate(date, 3))}`;
+        const diagnostic = api ? api.diagnostic ?? "WORKOUT-CONNECTION" : "WORKOUT-FORMAT";
+        const message =
+          api?.code === "workout_unpublished"
+            ? `No published workout is available for ${dates}. Please ask your coach to publish and select the week beginning ${formatDate(week)} in the workout builder.`
+            : api?.code === "workout_overlap"
+              ? `More than one published workout covers ${dates}. Please ask your coach to choose “Show in member app” in the workout builder.`
+              : api?.status === 401
+                ? "Please sign in again to view your workouts."
+                : `We couldn’t load the workout for ${dates}. Please try again. (${diagnostic})`;
+        setFeed({ date, error: message });
+      }
+    };
+    void load(true);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [date, week, published, retry]);
   useEffect(() => {
     if (!published) return;
     const refresh = () => {
@@ -71,18 +92,6 @@ export function WeeklyWorkouts({
       window.removeEventListener("focus", refresh);
     };
   }, [published]);
-  const detailId = useId();
-  const [selected, setSelected] = useState<string | null>(() => {
-    const day = new Date(dateKey(new Date()) + "T12:00:00Z").getUTCDay();
-    const offset = day === 0 ? 5 : day - 1;
-    return (
-      weeklyWorkoutPlan.find((plan) =>
-        plan.dayOffsets.some((d) => d === offset),
-      )?.id ?? null
-    );
-  });
-  const selectedPair = weeklyWorkoutPlan.findIndex((w) => w.id === selected);
-  const entry = selected ? feed[selected] : undefined;
   const workout = published
     ? entry?.workout
       ? workoutPlan(entry.workout, selectedPair)
